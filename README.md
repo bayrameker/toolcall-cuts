@@ -66,11 +66,22 @@ assert len(retained) == 4
 
 A cut of **k** removes the first **k** rows. Zero preserves everything. The last boundary of a closed conversation leaves an empty suffix and is never suggested as `keep_less`. If no later nonempty boundary exists, `keep_less` is null. A pending call protects the suffix back to the last closed boundary. Always recheck the final request after inserting a summary.
 
-| Exit | Meaning                                                                                                 |
-| ---- | ------------------------------------------------------------------------------------------------------- |
-| 0    | The requested boundary preserves the tracked exchanges, or a report was requested without a cut         |
-| 1    | Invalid pairing, a count mismatch, a cut across an exchange, or unfinished work with `--require-closed` |
-| 2    | Unreadable input, out-of-range cut or unsupported format                                                |
+| Exit | Meaning                                                                                                                                                 |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0    | The requested boundary preserves the tracked exchanges, or a report was requested without a cut                                                         |
+| 1    | An interrupted group under the optional policy, invalid pairing, a count mismatch, a cut across an exchange, or unfinished work with `--require-closed` |
+| 2    | Unreadable input, out-of-range cut or unsupported format                                                                                                |
+
+## When the output exists but a gateway still rejects it
+
+[OpenCode #54698](https://github.com/anomalyco/opencode/issues/54698) reports a gateway that rejects a non-tool item between two outputs. A simple check for missing IDs would pass. The [example](examples/strict-gateway.json) keeps both outputs and inserts an assistant message at row 3.
+
+```sh
+toolcall-cuts responses examples/strict-gateway.json
+toolcall-cuts responses examples/strict-gateway.json --require-contiguous
+```
+
+Both reports say `"status":"closed"` and `"first_interruption":3`. Only the second command exits 1. This optional policy flags any message or reasoning item inside an open batch. Use it when targeting a gateway that requires uninterrupted groups. It does not inspect message text or try to mimic a particular gateway's exceptions.
 
 ## Supported history shapes
 
@@ -82,7 +93,7 @@ Use one ordered history with unique call identifiers per tool kind. A malformed 
 
 ## Why this exists
 
-[Goose #13934](https://github.com/aaif-goose/goose/issues/13934) describes an in-flight call separated from its result by a summary. [OpenCode #68981](https://github.com/anomalyco/opencode/issues/68981) describes a missing output during provider switching. These are motivating reports. The fixtures are synthetic and the check runs alongside your existing compactor.
+[Goose #13934](https://github.com/aaif-goose/goose/issues/13934) describes an in-flight call separated from its result by a summary. [OpenCode #68981](https://github.com/anomalyco/opencode/issues/68981) describes a reported missing output during provider switching even though the result was present. These are motivating reports. The fixtures are synthetic and the check runs alongside your existing compactor.
 
 ## Verification
 

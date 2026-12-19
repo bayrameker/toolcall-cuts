@@ -17,6 +17,21 @@ def sample(name):
 
 
 class Cuts(unittest.TestCase):
+    def test_gateway_policy_is_separate_from_pairing(self):
+        path = str(Path(__file__).parent / "examples/strict-gateway.json")
+        for flags, code in [([], 0), (["--require-contiguous"], 1)]:
+            with redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(main(["responses", path, *flags]), code)
+            report = json.loads(out.getvalue())
+            self.assertEqual(report["status"], "closed")
+            self.assertEqual(report["first_interruption"], 3)
+            self.assertEqual(report["safe_cuts"], [0, 5])
+
+    def test_non_tool_rows_outside_a_batch_are_fine(self):
+        message = {"role": "assistant", "content": "text"}
+        history = [message, *sample("interleaved"), message]
+        self.assertNotIn("first_interruption", plan(history, "responses"))
+
     def test_batch_is_indivisible(self):
         rows = sample("parallel")
         before = json.dumps(rows)

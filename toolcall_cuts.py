@@ -113,6 +113,7 @@ def plan(rows, style, cut=None):
     active = {}  # key -> original call row, including acknowledged async calls
     waiting = set()  # calls needing a first response
     seen = set()
+    first_interruption = None
     safe = [0]
     count = 0
 
@@ -122,6 +123,15 @@ def plan(rows, style, cut=None):
 
     for index, row in enumerate(rows):
         events = list(_events(row, style))
+        # Some gateways end a batch at the first non-tool item. Keep pairing
+        # through it so the caller can distinguish ordering from data loss.
+        if (
+            style == "responses"
+            and active
+            and not events
+            and first_interruption is None
+        ):
+            first_interruption = index
         if waiting and style != "responses" and (not events or events[0][0] == "call"):
             return error("interrupted_batch", index)
         replied = set()
@@ -155,6 +165,8 @@ def plan(rows, style, cut=None):
         "open_calls": len(active),
         "safe_cuts": safe,
     }
+    if first_interruption is not None:
+        report["first_interruption"] = first_interruption
     if active:
         report["first_open_row"] = min(active.values())
     if cut is not None:
@@ -186,7 +198,14 @@ def main(argv=None):
         type=int,
         help="fail if the detected count differs from a known fixture",
     )
+    parser.add_argument(
+        "--require-contiguous",
+        action="store_true",
+        help="fail if a non-tool item interrupts an open Responses batch",
+    )
     args = parser.parse_args(argv)
+    if args.require_contiguous and args.style != "responses":
+        parser.error("--require-contiguous applies to responses only")
     if args.expect_calls is not None and args.expect_calls < 0:
         parser.error("--expect-calls cannot be negative")
     try:
@@ -214,6 +233,7 @@ def main(argv=None):
     print(json.dumps(result, separators=(",", ":")))
     return int(
         result["status"] == "invalid"
+        or (args.require_contiguous and "first_interruption" in result)
         or result.get("allowed") is False
         or result.get("count_matches") is False
         or (args.require_closed and result["status"] == "pending")
