@@ -1,0 +1,22 @@
+[
+  { "role": "user", "content": "Check both reports." },
+  {
+    "role": "assistant",
+    "content": [
+      { "type": "tool_use", "id": "a", "name": "read", "input": {} },
+      { "type": "tool_use", "id": "b", "name": "read", "input": {} }
+    ]
+  },
+  {
+    "role": "user",
+    "content": [
+      {
+        "type": "tool_result",
+        "tool_use_id": "a",
+        "status": "running",
+        "content": "In progress"
+      },
+      { "type": "tool_result", "tool_use_id": "b", "content": "Done" }
+    ]
+  }
+]

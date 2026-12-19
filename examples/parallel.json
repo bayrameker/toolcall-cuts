@@ -1,0 +1,21 @@
+[
+  { "role": "user", "content": "Compare the two documents." },
+  {
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "id": "a",
+        "type": "function",
+        "function": { "name": "read", "arguments": "{\"doc\":1}" }
+      },
+      {
+        "id": "b",
+        "type": "function",
+        "function": { "name": "read", "arguments": "{\"doc\":2}" }
+      }
+    ]
+  },
+  { "role": "tool", "tool_call_id": "b", "content": "Second" },
+  { "role": "tool", "tool_call_id": "a", "content": "First" },
+  { "role": "assistant", "content": "The documents differ." }
+]

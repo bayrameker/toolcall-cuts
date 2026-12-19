@@ -1,0 +1,16 @@
+[
+  {
+    "type": "function_call",
+    "call_id": "a",
+    "name": "read",
+    "arguments": "{}"
+  },
+  {
+    "type": "function_call",
+    "call_id": "b",
+    "name": "read",
+    "arguments": "{}"
+  },
+  { "type": "function_call_output", "call_id": "b", "output": "Second" },
+  { "type": "function_call_output", "call_id": "a", "output": "First" }
+]

@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "toolcall-cuts"
+version = "0.1.0"
+description = "Find history boundaries that keep tool calls paired with their results during compaction."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "AGPL-3.0-only"
+license-files = ["LICENSE"]
+authors = [{ name = "Bayram Eker" }]
+dependencies = []
+
+[project.scripts]
+toolcall-cuts = "toolcall_cuts:main"
+
+[project.urls]
+Repository = "https://github.com/bayrameker/toolcall-cuts"
+Issues = "https://github.com/bayrameker/toolcall-cuts/issues"
+
+[tool.setuptools]
+py-modules = ["toolcall_cuts"]
